@@ -13,6 +13,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Service", "Service\Service.
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Types", "Types\Types.csproj", "{223B4E79-74F7-4103-BF33-EEC6FE22B2DA}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DataImport", "DataImport\DataImport.csproj", "{D42BE582-30AB-4C4C-BD24-22F103CB9E8D}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -39,6 +41,10 @@ Global
 		{223B4E79-74F7-4103-BF33-EEC6FE22B2DA}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{223B4E79-74F7-4103-BF33-EEC6FE22B2DA}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{223B4E79-74F7-4103-BF33-EEC6FE22B2DA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D42BE582-30AB-4C4C-BD24-22F103CB9E8D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D42BE582-30AB-4C4C-BD24-22F103CB9E8D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D42BE582-30AB-4C4C-BD24-22F103CB9E8D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D42BE582-30AB-4C4C-BD24-22F103CB9E8D}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

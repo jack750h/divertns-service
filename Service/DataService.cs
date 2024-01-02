@@ -19,39 +19,24 @@ namespace Service
             repo = new DataRepo();
         }
 
-        public bool InsertScanline(Scanline info)
+        public List<Scanline> GetUnsentScanlines()
         {
-            return repo.InsertScanline(info);
+            return repo.GetUnsentScanlines();
         }
 
-        public bool InsertQC(QualityControl info)
+        public List<QualityControl> GetUnsetQCScanlines()
         {
-            return repo.InsertQC(info);
+            return repo.GetUnsetQCScanlines();
         }
 
-        public List<Scanline> GetTodaysScanlines()
+        public bool UpdateScanlineStatus(string tagNumber)
         {
-            return repo.GetTodaysScanlines();
+            return repo.UpdateScanlineStatus(tagNumber);
         }
 
-        public List<Scanline> GetScanlinesByDriver(string idCard)
+        public bool UpdateQCScanlineStatus(string qcSeal)
         {
-            return repo.GetScanlinesByDriver(idCard);
-        }
-
-        public List<Scanline> GetScanlinesByDepot(string depotCard)
-        {
-            return repo.GetScanlinesByDepot(depotCard);
-        }
-
-        public List<Scanline> GetScanlinesByDates(DateTime start, DateTime end)
-        {
-            return repo.GetScanlinesByDates(start, end);
-        }
-
-        public List<Scanline> GetScanlinesByTagNumber(string tagNumber)
-        {
-            return repo.GetScanlinesByTagNumber(tagNumber);
+            return repo.UpdateQCScanlineStatus(qcSeal);
         }
     }
 }

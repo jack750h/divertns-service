@@ -42,12 +42,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Entities\AccessLevel.cs" />
     <Compile Include="Entities\DataClass.cs" />
-    <Compile Include="Entities\Depot.cs" />
-    <Compile Include="Entities\Login.cs" />
-    <Compile Include="Entities\Product.cs" />
-    <Compile Include="Entities\QCInterval.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

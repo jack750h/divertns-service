@@ -20,56 +20,13 @@ namespace Repository
             db = new DataAccess();
         }
 
-        public bool InsertScanline(Scanline info)
-        {
-            List<ParmStruct> parms = new List<ParmStruct>()
-            {
-                new ParmStruct("@TagNumber", SqlDbType.VarChar, 50, info.TagNumber, ParameterDirection.Input),
-                new ParmStruct("@QCTagNumber", SqlDbType.VarChar, 50, info.QCTagNumber, ParameterDirection.Input),
-                new ParmStruct("@Prefix", SqlDbType.VarChar, 50, info.Prefix, ParameterDirection.Input),
-                new ParmStruct("@IDCode", SqlDbType.VarChar, 50, info.IDCode, ParameterDirection.Input),
-                new ParmStruct("@DriverInitials", SqlDbType.VarChar, 50, info.DriverInitials, ParameterDirection.Input),
-                new ParmStruct("@TrailerNumber", SqlDbType.VarChar, 50, info.TrailerNumber, ParameterDirection.Input),
-                new ParmStruct("@DepotCard", SqlDbType.VarChar, 50, info.DepotCard, ParameterDirection.Input),
-                new ParmStruct("@ProductID", SqlDbType.VarChar, 50, info.ProductID, ParameterDirection.Input),
-                new ParmStruct("@Quantity", SqlDbType.VarChar, 50, info.Quantity, ParameterDirection.Input),
-                new ParmStruct("@Container", SqlDbType.VarChar, 50, info.Container, ParameterDirection.Input),
-                new ParmStruct("@Date", SqlDbType.VarChar, 50, info.Date, ParameterDirection.Input),
-                new ParmStruct("@Time", SqlDbType.VarChar, 50, info.Time, ParameterDirection.Input),
-                new ParmStruct("@Type", SqlDbType.VarChar, 50, info.Type, ParameterDirection.Input),
-                new ParmStruct("@Rejected", SqlDbType.Bit, 0, info.Rejected, ParameterDirection.Input),
-                new ParmStruct("@Printed", SqlDbType.Bit, 0, info.Printed, ParameterDirection.Input),
-                new ParmStruct("@IsQc", SqlDbType.Bit, 0, info.IsQC, ParameterDirection.Input)
-            };
-
-            return db.SendData("spInsertScanline", parms) > 0;
-        }
-
-        public bool InsertQC(QualityControl info)
-        {
-            List<ParmStruct> parms = new List<ParmStruct>()
-            {
-                new ParmStruct("@Container", SqlDbType.VarChar, 50, info.ContainerNumber, ParameterDirection.Input),
-                new ParmStruct("@TagNumber", SqlDbType.VarChar, 50, info.TagNumber, ParameterDirection.Input),
-                new ParmStruct("@ProductID", SqlDbType.VarChar, 50, info.ProductID, ParameterDirection.Input),
-                new ParmStruct("@DepotCard", SqlDbType.VarChar, 50, info.DepotCard, ParameterDirection.Input),
-                new ParmStruct("@Date", SqlDbType.VarChar, 50, info.Date, ParameterDirection.Input),
-                new ParmStruct("@QCSeal", SqlDbType.VarChar, 50, info.QCSeal, ParameterDirection.Input),
-                new ParmStruct("@IDCard", SqlDbType.VarChar, 50, info.IDCard, ParameterDirection.Input),
-                new ParmStruct("@Quantity", SqlDbType.VarChar, 50, info.Quantity, ParameterDirection.Input),
-                new ParmStruct("@Time", SqlDbType.VarChar, 50, info.Time, ParameterDirection.Input)
-            };
-
-            return db.SendData("spInsertQCRecord", parms) > 0;
-        }
-
-        public List<Scanline> GetTodaysScanlines()
+        public List<Scanline> GetUnsentScanlines()
         {
             List<Scanline> info = new List<Scanline>();
 
-            DataTable dt = db.GetData("spGetTodaysPickups");
+            DataTable dt = db.GetData("spGetUnsentScanlines");
 
-            foreach (DataRow row in dt.Rows)
+            foreach(DataRow row in dt.Rows)
             {
                 info.Add(PopulateScanlineObj(row));
             }
@@ -77,81 +34,54 @@ namespace Repository
             return info;
         }
 
-        public List<Scanline> GetScanlinesByDriver(string idCard)
+        public List<QualityControl> GetUnsetQCScanlines()
         {
-            List<Scanline> info = new List<Scanline>();
+            List<QualityControl> info = new List<QualityControl>();
 
-            List<ParmStruct> parms = new List<ParmStruct>()
+            DataTable dt = db.GetData("spGetUnsentQCScanlines");
+
+            foreach(DataRow row in dt.Rows)
             {
-                new ParmStruct("@DriverID", SqlDbType.VarChar, 50, idCard, ParameterDirection.Input)
-            };
-
-            DataTable dt = db.GetData("spGetPickupsByDriver", parms);
-
-            foreach (DataRow row in dt.Rows)
-            {
-                info.Add(PopulateScanlineObj(row));
+                info.Add(PopulateQCScanlineObj(row));
             }
 
             return info;
         }
 
-        public List<Scanline> GetScanlinesByDepot(string depotCard)
+        public bool UpdateScanlineStatus(string tagNumber)
         {
-            List<Scanline> info = new List<Scanline>();
-
             List<ParmStruct> parms = new List<ParmStruct>()
             {
-                new ParmStruct("@DepotCard", SqlDbType.VarChar, 50, depotCard, ParameterDirection.Input)
+                new ParmStruct("@TagNumber", SqlDbType.VarChar, 0, tagNumber, ParameterDirection.Input)
             };
 
-            DataTable dt = db.GetData("spGetPickupsByDepot", parms);
-
-            foreach (DataRow row in dt.Rows)
-            {
-                info.Add(PopulateScanlineObj(row));
-            }
-
-            return info;
+            return db.SendData("spUpdateScanlineStatus", parms) > 0;
         }
 
-        public List<Scanline> GetScanlinesByDates(DateTime start, DateTime end)
+        public bool UpdateQCScanlineStatus(string qcSeal)
         {
-            List<Scanline> info = new List<Scanline>();
-
             List<ParmStruct> parms = new List<ParmStruct>()
             {
-                new ParmStruct("@Start", SqlDbType.DateTime, 0, start, ParameterDirection.Input),
-                new ParmStruct("@End", SqlDbType.DateTime, 0, end, ParameterDirection.Input)
+                new ParmStruct("@QCSeal", SqlDbType.VarChar, 0, qcSeal, ParameterDirection.Input)
             };
 
-            DataTable dt = db.GetData("spGetPickupsByDates", parms);
-
-            foreach (DataRow row in dt.Rows)
-            {
-                info.Add(PopulateScanlineObj(row));
-            }
-
-            return info;
+            return db.SendData("spUpdateQCScanlineStatus", parms) > 0;
         }
 
-        public List<Scanline> GetScanlinesByTagNumber(string tagNumber)
+        private static QualityControl PopulateQCScanlineObj(DataRow row)
         {
-            List<Scanline> info = new List<Scanline>();
-
-            List<ParmStruct> parms = new List<ParmStruct>()
+            return new QualityControl
             {
-                new ParmStruct("@TagNumber", SqlDbType.VarChar, 50, tagNumber, ParameterDirection.Input)
+                ContainerNumber = row["Container"].ToString(),
+                TagNumber = row["TagNumber"].ToString(),
+                ProductID = row["ProductID"].ToString(),
+                DepotCard = row["DepotCard"].ToString(),
+                Date = row["Date"].ToString(),
+                QCSeal = row["QCSeal"].ToString(),
+                IDCard = row["IDCard"].ToString(),
+                Quantity = row["Quantity"].ToString(),
+                Time = row["Time"].ToString()
             };
-
-            DataTable dt = db.GetData("spGetPickupsByTagNumber", parms);
-
-            foreach (DataRow row in dt.Rows)
-            {
-                info.Add(PopulateScanlineObj(row));
-            }
-
-            return info;
         }
 
         private static Scanline PopulateScanlineObj(DataRow row)

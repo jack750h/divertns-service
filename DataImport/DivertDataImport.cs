@@ -1,0 +1,131 @@
+﻿using Model;
+using Service;
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.ServiceProcess;
+using System.Timers;
+
+namespace DataImport
+{
+    public partial class DivertDataImport : ServiceBase
+    {
+        private static Timer timer;
+
+        public DivertDataImport()
+        {
+            InitializeComponent();
+        }
+
+        protected override void OnStart(string[] args)
+        {
+            timer = new Timer(60000); // 60000 milliseconds = 1 minute
+            timer.Elapsed += TimerElapsed;
+            timer.Start();
+        }
+
+        protected override void OnStop()
+        {
+            timer.Stop();
+            timer.Dispose();
+        }
+
+        private static void TimerElapsed(object sender, ElapsedEventArgs e)
+        {
+            if (IsMidnight())
+            {
+                DataService service = new DataService();
+
+                LogToEventViewer($"Data import starting...");
+
+                List<Scanline> scanlines = service.GetUnsentScanlines();
+                List<QualityControl> qcScanlines = service.GetUnsetQCScanlines();
+
+                foreach (Scanline info in  scanlines)
+                {
+                    try
+                    {
+                        SaveScanlines(info);
+                        service.UpdateScanlineStatus(info.TagNumber);
+                    } 
+                    catch (Exception ex)
+                    {
+                        LogToEventViewer($"SCANLINE ERROR! - {ex.Message}");
+                    }
+                }
+
+                foreach (QualityControl info in qcScanlines)
+                {
+                    try
+                    {
+                        SaveQCScanlines(info);
+                        service.UpdateQCScanlineStatus(info.QCSeal);
+                    }
+                    catch (Exception ex)
+                    {
+                        LogToEventViewer($"QC SCANLINE ERROR! - {ex.Message}");
+                    }
+                }
+
+                LogToEventViewer("Data import completed successfully.");
+
+                timer.Start();
+            }
+        }
+
+        private static void SaveScanlines(Scanline info)
+        {
+            using (StreamWriter writer = new StreamWriter("C:\\ROCAPS\\Uploads\\scanner.txt", true))
+            {
+                writer.WriteLine($"LCD{info.IDCode.ToUpper()}" +
+                    $"{info.DriverInitials.ToUpper()}" +
+                    $"{info.TrailerNumber.PadLeft(7, ' ').ToUpper()}" +
+                    $"{info.DepotCard.ToUpper()}" +
+                    $"{info.TagNumber.PadLeft(8, '0')}" +
+                    $"{info.ProductID.PadLeft(2, '0')}" +
+                    $"{info.Quantity.PadLeft(5, '0')}" +
+                    $"{info.Container.PadLeft(12, '0')}" +
+                    $"{info.Date.Replace("-", string.Empty).PadLeft(8, '0')}" +
+                    $"{info.Time.Replace(":", string.Empty).PadLeft(6, '0')}");
+            }
+        }
+
+        private static void SaveQCScanlines(QualityControl info)
+        {
+            using (StreamWriter writer = new StreamWriter("C:\\ROCAPS\\Uploads\\markedQC.txt", true))
+            {
+                writer.WriteLine($"{info.ContainerNumber.PadLeft(12, '0')}|" +
+                    $"{info.TagNumber.PadLeft(8, '0')}|" +
+                    $"{info.ProductID.PadLeft(2, '0')}|" +
+                    $"{info.DepotCard.ToUpper()}|" +
+                    $"{info.Date.Replace("-", string.Empty).PadLeft(8, '0')}|" +
+                    $"{info.QCSeal.PadLeft(6, '0')}|" +
+                    $"{info.IDCard.ToUpper()}|" +
+                    $"{info.Quantity.PadLeft(4, '0')}|" +
+                    $"{info.Time.Replace(":", string.Empty).PadLeft(6, '0')}");
+            }
+        }
+
+        private static bool IsMidnight()
+        {
+            DateTime localNow = DateTime.Now;
+
+            return localNow.Hour == 0 && localNow.Minute == 0;
+        }
+
+        private static void LogToEventViewer(string message)
+        {
+            string source = "Advatek - Data Import";
+            string logName = "Application";
+
+            if (!EventLog.SourceExists(source))
+            {
+                EventLog.CreateEventSource(source, logName);
+            }
+
+            EventLog.WriteEntry(source, message, EventLogEntryType.Information);
+        }
+    }
+}

@@ -42,9 +42,6 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="DataRepo.cs" />
-    <Compile Include="DepotRepo.cs" />
-    <Compile Include="LoginRepo.cs" />
-    <Compile Include="ProductRepo.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
