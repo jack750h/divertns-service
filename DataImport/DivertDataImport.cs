@@ -80,8 +80,7 @@ namespace DataImport
             using (StreamWriter writer = new StreamWriter("C:\\ROCAPS\\Uploads\\scanner.txt", true))
             {
                 writer.WriteLine($"LCD{info.IDCode.ToUpper()}" +
-                    $"{info.DriverInitials.ToUpper()}" +
-                    $"{info.TrailerNumber.PadLeft(7, ' ').ToUpper()}" +
+                    $"{info.TrailerNumber.PadLeft(10, ' ').ToUpper()}" +
                     $"{info.DepotCard.ToUpper()}" +
                     $"{info.TagNumber.PadLeft(8, '0')}" +
                     $"{info.ProductID.PadLeft(2, '0')}" +
