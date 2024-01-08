@@ -72,6 +72,8 @@ namespace DataImport
                 LogToEventViewer("Data import completed successfully.");
 
                 timer.Start();
+
+                service.ArchiveSentRecords();
             }
         }
 

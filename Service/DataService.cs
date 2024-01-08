@@ -38,5 +38,10 @@ namespace Service
         {
             return repo.UpdateQCScanlineStatus(qcSeal);
         }
+
+        public void ArchiveSentRecords()
+        {
+            repo.ArchiveSentRecords();
+        }
     }
 }

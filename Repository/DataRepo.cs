@@ -68,6 +68,11 @@ namespace Repository
             return db.SendData("spUpdateQCScanlineStatus", parms) > 0;
         }
 
+        public void ArchiveSentRecords()
+        {
+            db.SendData("spArchiveSentRecords");
+        }
+
         private static QualityControl PopulateQCScanlineObj(DataRow row)
         {
             return new QualityControl
