@@ -21,7 +21,7 @@ namespace DataImport
 
         protected override void OnStart(string[] args)
         {
-            timer = new Timer(60000); // 60000 milliseconds = 1 minute
+            timer = new Timer(/*60000*/600000); // 60000 milliseconds = 1 minute
             timer.Elapsed += TimerElapsed;
             timer.Start();
         }
@@ -34,8 +34,8 @@ namespace DataImport
 
         private static void TimerElapsed(object sender, ElapsedEventArgs e)
         {
-            if (IsMidnight())
-            {
+            //if (IsMidnight())
+            //{
                 DataService service = new DataService();
 
                 LogToEventViewer($"Data import starting...");
@@ -74,7 +74,7 @@ namespace DataImport
                 timer.Start();
 
                 service.ArchiveSentRecords();
-            }
+            //}
         }
 
         private static void SaveScanlines(Scanline info)
