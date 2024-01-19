@@ -21,7 +21,7 @@ namespace DataImport
 
         protected override void OnStart(string[] args)
         {
-            timer = new Timer(/*60000*/600000); // 60000 milliseconds = 1 minute
+            timer = new Timer(/*60000*/600000); // 60000 milliseconds = 1 minute //SET TO 10 MINUTES FOR TESTING
             timer.Elapsed += TimerElapsed;
             timer.Start();
         }
@@ -34,6 +34,7 @@ namespace DataImport
 
         private static void TimerElapsed(object sender, ElapsedEventArgs e)
         {
+            //DISABLED FOR TESTING
             //if (IsMidnight())
             //{
                 DataService service = new DataService();
