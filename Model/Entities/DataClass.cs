@@ -40,4 +40,17 @@ namespace Model
         public string Time { get; set; }
         public bool Sent { get; set; }
     }
+
+    public class Receiving
+    {
+        public int ID { get; set; }
+        public string TagNumber { get; set; }
+        public string Prefix { get; set; }
+        public string IDCode { get; set; }
+        public string TrailerNumber { get; set; }
+        public string Container { get; set; }
+        public string Date { get; set; }
+        public string Time { get; set; }
+        public bool Printed { get; set; }
+    }
 }

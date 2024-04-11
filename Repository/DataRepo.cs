@@ -48,6 +48,20 @@ namespace Repository
             return info;
         }
 
+        public List<Receiving> GetUnsentReceivingScanlines()
+        {
+            List<Receiving> info = new List<Receiving>();
+
+            DataTable dt = db.GetData("spGetUnsentReceivingScanlines");
+
+            foreach (DataRow row in dt.Rows)
+            {
+                info.Add(PopulateReceivingObj(row));
+            }
+
+            return info;
+        }
+
         public bool UpdateScanlineStatus(string tagNumber)
         {
             List<ParmStruct> parms = new List<ParmStruct>()
@@ -56,6 +70,16 @@ namespace Repository
             };
 
             return db.SendData("spUpdateScanlineStatus", parms) > 0;
+        }
+
+        public bool UpdateReceivingScanlineStatus(string tagNumber)
+        {
+            List<ParmStruct> parms = new List<ParmStruct>()
+            {
+                new ParmStruct("@TagNumber", SqlDbType.VarChar, 0, tagNumber, ParameterDirection.Input)
+            };
+
+            return db.SendData("spUpdateReceivingScanlineStatus", parms) > 0;
         }
 
         public bool UpdateQCScanlineStatus(string qcSeal)
@@ -109,6 +133,22 @@ namespace Repository
                 Rejected = Convert.ToBoolean(row["Rejected"]),
                 Printed = Convert.ToBoolean(row["Printed"]),
                 IsQC = Convert.ToBoolean(row["IsQC"])
+            };
+        }
+
+        private static Receiving PopulateReceivingObj(DataRow row)
+        {
+            return new Receiving
+            {
+                ID = Convert.ToInt32(row["ID"]),
+                TagNumber = row["TagNumber"].ToString(),
+                Prefix = row["Prefix"].ToString(),
+                IDCode = row["IDCode"].ToString(),
+                TrailerNumber = row["TrailerNumber"].ToString(),
+                Container = row["Container"].ToString(),
+                Date = row["Date"].ToString(),
+                Time = row["Time"].ToString(),
+                Printed = Convert.ToBoolean(row["Printed"])
             };
         }
     }
