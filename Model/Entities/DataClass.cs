@@ -53,4 +53,20 @@ namespace Model
         public string Time { get; set; }
         public bool Printed { get; set; }
     }
+
+    public class Shipping
+    {
+        public int ID { get; set; }
+        public string TagNumber { get; set; }
+        public string Prefix { get; set; }
+        public string IDCode { get; set; }
+        public string LCNumber { get; set; }
+        public string BOLNumber { get; set; }
+        public string TrailerNumber { get; set; }
+        public string Container { get; set; }
+        public string Date { get; set; }
+        public string Time { get; set; }
+        public bool Printed { get; set; }
+        public bool Sent { get; set; }
+    }
 }

@@ -29,6 +29,11 @@ namespace Service
             return repo.GetUnsentReceivingScanlines();
         }
 
+        public List<Shipping> GetUnsentShippingScanlines()
+        {
+            return repo.GetUnsentShippingScanlines();
+        }
+
         public List<QualityControl> GetUnsetQCScanlines()
         {
             return repo.GetUnsetQCScanlines();
@@ -42,6 +47,11 @@ namespace Service
         public bool UpdateReceivingScanlineStatus(string tagNumber)
         {
             return repo.UpdateReceivingScanlineStatus(tagNumber);
+        }
+
+        public bool UpdateShippingScanlineStatus(string tagNumber)
+        {
+            return repo.UpdateShippingScanlineStatus(tagNumber);
         }
 
         public bool UpdateQCScanlineStatus(string qcSeal)

@@ -62,6 +62,20 @@ namespace Repository
             return info;
         }
 
+        public List<Shipping> GetUnsentShippingScanlines()
+        {
+            List<Shipping> info = new List<Shipping>();
+
+            DataTable dt = db.GetData("spGetUnsentShippingScanlines");
+
+            foreach (DataRow row in dt.Rows)
+            {
+                info.Add(PopulateShippingObj(row));
+            }
+
+            return info;
+        }
+
         public bool UpdateScanlineStatus(string tagNumber)
         {
             List<ParmStruct> parms = new List<ParmStruct>()
@@ -80,6 +94,16 @@ namespace Repository
             };
 
             return db.SendData("spUpdateReceivingScanlineStatus", parms) > 0;
+        }
+
+        public bool UpdateShippingScanlineStatus(string tagNumber)
+        {
+            List<ParmStruct> parms = new List<ParmStruct>()
+            {
+                new ParmStruct("@TagNumber", SqlDbType.VarChar, 0, tagNumber, ParameterDirection.Input)
+            };
+
+            return db.SendData("spUpdateShippingScanlineStatus", parms) > 0;
         }
 
         public bool UpdateQCScanlineStatus(string qcSeal)
@@ -144,6 +168,24 @@ namespace Repository
                 TagNumber = row["TagNumber"].ToString(),
                 Prefix = row["Prefix"].ToString(),
                 IDCode = row["IDCode"].ToString(),
+                TrailerNumber = row["TrailerNumber"].ToString(),
+                Container = row["Container"].ToString(),
+                Date = row["Date"].ToString(),
+                Time = row["Time"].ToString(),
+                Printed = Convert.ToBoolean(row["Printed"])
+            };
+        }
+
+        private static Shipping PopulateShippingObj(DataRow row)
+        {
+            return new Shipping
+            {
+                ID = Convert.ToInt32(row["ID"]),
+                TagNumber = row["TagNumber"].ToString(),
+                Prefix = row["Prefix"].ToString(),
+                IDCode = row["IDCode"].ToString(),
+                LCNumber = row["LCNumber"].ToString(),
+                BOLNumber = row["BOLNumber"].ToString(),
                 TrailerNumber = row["TrailerNumber"].ToString(),
                 Container = row["Container"].ToString(),
                 Date = row["Date"].ToString(),

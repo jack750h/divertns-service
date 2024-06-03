@@ -44,6 +44,7 @@ namespace DataImport
                 List<Scanline> scanlines = service.GetUnsentScanlines();
                 List<QualityControl> qcScanlines = service.GetUnsetQCScanlines();
                 List<Receiving> receivingScanlines = service.GetUnsentReceivingScanlines();
+                List<Shipping> shippingScanlines = service.GetUnsentShippingScanlines();
 
                 foreach (Scanline info in scanlines)
                 {
@@ -68,6 +69,19 @@ namespace DataImport
                     catch (Exception ex)
                     {
                         LogToEventViewer($"RECEIVING ERROR! - {ex.Message}");
+                    }
+                }
+
+                foreach (Shipping info in shippingScanlines)
+                {
+                    try
+                    {
+                        SaveShippingScanlines(info);
+                        service.UpdateShippingScanlineStatus(info.TagNumber);
+                    }
+                    catch (Exception ex)
+                    {
+                        LogToEventViewer($"SHIPPING ERROR! - {ex.Message}");
                     }
                 }
 
@@ -116,6 +130,22 @@ namespace DataImport
                     $"{info.TrailerNumber.PadLeft(10, ' ').ToUpper()}" +
                     $"{info.TagNumber.PadLeft(8, '0')}" +
                     $"{info.Container.PadLeft(12, '0')}" +
+                    $"{info.Date.Replace("-", string.Empty).PadLeft(8, '0')}" +
+                    $"{info.Time.Replace(":", string.Empty).PadLeft(6, '0')}");
+            }
+        }
+
+        private static void SaveShippingScanlines(Shipping info)
+        {
+            using (StreamWriter writer = new StreamWriter("C:\\ROCAPS\\Uploads\\shipping.txt", true))
+            {
+                writer.WriteLine($"RSN{info.IDCode.ToUpper()}" +
+                    $"{info.LCNumber.ToUpper()}" +
+                    $"{info.BOLNumber.PadLeft(8, ' ').ToUpper()}" +
+                    $"{info.TrailerNumber.PadLeft(10, ' ').ToUpper()}" +
+                    $"{info.TagNumber.PadLeft(8, '0')}" +
+                    $"{info.Container.PadLeft(12, '0')}" +
+                    $"00000Y" +
                     $"{info.Date.Replace("-", string.Empty).PadLeft(8, '0')}" +
                     $"{info.Time.Replace(":", string.Empty).PadLeft(6, '0')}");
             }
