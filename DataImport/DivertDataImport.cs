@@ -39,7 +39,7 @@ namespace DataImport
             //{
                 DataService service = new DataService();
 
-                LogToEventViewer($"Data import starting...");
+                LogToEventViewer($"Data import starting...", EventLogEntryType.Information);
 
                 List<Scanline> scanlines = service.GetUnsentScanlines();
                 List<QualityControl> qcScanlines = service.GetUnsetQCScanlines();
@@ -55,7 +55,7 @@ namespace DataImport
                     } 
                     catch (Exception ex)
                     {
-                        LogToEventViewer($"SCANLINE ERROR! - {ex.Message}");
+                        LogToEventViewer($"SCANLINE ERROR! - {ex.Message}", EventLogEntryType.Error);
                     }
                 }
 
@@ -68,7 +68,7 @@ namespace DataImport
                     } 
                     catch (Exception ex)
                     {
-                        LogToEventViewer($"RECEIVING ERROR! - {ex.Message}");
+                        LogToEventViewer($"RECEIVING ERROR! - {ex.Message}", EventLogEntryType.Error);
                     }
                 }
 
@@ -81,7 +81,7 @@ namespace DataImport
                     }
                     catch (Exception ex)
                     {
-                        LogToEventViewer($"SHIPPING ERROR! - {ex.Message}");
+                        LogToEventViewer($"SHIPPING ERROR! - {ex.Message}", EventLogEntryType.Error);
                     }
                 }
 
@@ -94,11 +94,11 @@ namespace DataImport
                     }
                     catch (Exception ex)
                     {
-                        LogToEventViewer($"QC SCANLINE ERROR! - {ex.Message}");
+                        LogToEventViewer($"QC SCANLINE ERROR! - {ex.Message}", EventLogEntryType.Error);
                     }
                 }
 
-                LogToEventViewer("Data import completed successfully.");
+                LogToEventViewer("Data import completed successfully.", EventLogEntryType.Information);
 
                 timer.Start();
 
@@ -145,7 +145,7 @@ namespace DataImport
                     $"{info.TrailerNumber.PadLeft(10, ' ').ToUpper()}" +
                     $"{info.TagNumber.PadLeft(8, '0')}" +
                     $"{info.Container.PadLeft(12, '0')}" +
-                    $"00000Y" +
+                    $"000000" +
                     $"{info.Date.Replace("-", string.Empty).PadLeft(8, '0')}" +
                     $"{info.Time.Replace(":", string.Empty).PadLeft(6, '0')}");
             }
@@ -174,7 +174,7 @@ namespace DataImport
             return localNow.Hour == 0 && localNow.Minute == 0;
         }
 
-        private static void LogToEventViewer(string message)
+        private static void LogToEventViewer(string message, EventLogEntryType type)
         {
             string source = "Advatek - Data Import";
             string logName = "Application";
@@ -184,7 +184,7 @@ namespace DataImport
                 EventLog.CreateEventSource(source, logName);
             }
 
-            EventLog.WriteEntry(source, message, EventLogEntryType.Information);
+            EventLog.WriteEntry(source, message, type);
         }
     }
 }
