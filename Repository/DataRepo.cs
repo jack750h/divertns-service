@@ -48,6 +48,20 @@ namespace Repository
             return info;
         }
 
+        public List<QCE> GetUnsetQCEScanlines()
+        {
+            List<QCE> info = new List<QCE>();
+
+            DataTable dt = db.GetData("spGetUnsentQCEScanlines");
+
+            foreach (DataRow row in dt.Rows)
+            {
+                info.Add(PopulateQCEScanlineObj(row));
+            }
+
+            return info;
+        }
+
         public List<Receiving> GetUnsentReceivingScanlines()
         {
             List<Receiving> info = new List<Receiving>();
@@ -116,6 +130,16 @@ namespace Repository
             return db.SendData("spUpdateQCScanlineStatus", parms) > 0;
         }
 
+        public bool UpdateQCEScanlineStatus(string tagNumber)
+        {
+            List<ParmStruct> parms = new List<ParmStruct>()
+            {
+                new ParmStruct("@TagNumber", SqlDbType.VarChar, 0, tagNumber, ParameterDirection.Input)
+            };
+
+            return db.SendData("spUpdateQCEScanlineStatus", parms) > 0;
+        }
+
         public void ArchiveSentRecords()
         {
             db.SendData("spArchiveSentRecords");
@@ -157,6 +181,21 @@ namespace Repository
                 Rejected = Convert.ToBoolean(row["Rejected"]),
                 Printed = Convert.ToBoolean(row["Printed"]),
                 IsQC = Convert.ToBoolean(row["IsQC"])
+            };
+        }
+
+        private static QCE PopulateQCEScanlineObj(DataRow row)
+        {
+            return new QCE
+            {
+                TagNumber = row["TagNumber"].ToString(),
+                Prefix = row["Prefix"].ToString(),
+                GoodCount = row["GoodCount"].ToString(),
+                WrongProduct = row["WrongProduct"].ToString(),
+                RejectCount = row["RejectCount"].ToString(),
+                Product = row["Product"].ToString(),
+                Date = row["Date"].ToString(),
+                Time = row["Time"].ToString()
             };
         }
 

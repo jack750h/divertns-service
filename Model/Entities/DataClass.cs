@@ -69,4 +69,19 @@ namespace Model
         public bool Printed { get; set; }
         public bool Sent { get; set; }
     }
+
+    public class QCE
+    {
+        public int ID { get; set; }
+        public string TagNumber { get; set; }
+        public string Prefix { get; set; }
+        public string GoodCount { get; set; }
+        public string WrongProduct { get; set; }
+        public string RejectCount { get; set; }
+        public string Product { get; set; }
+        public string Date { get; set; }
+        public string Time { get; set; }
+        public bool Printed { get; set; }
+        public bool Sent { get; set; }
+    }
 }

@@ -39,6 +39,11 @@ namespace Service
             return repo.GetUnsetQCScanlines();
         }
 
+        public List<QCE> GetUnsetQCEScanlines()
+        {
+            return repo.GetUnsetQCEScanlines();
+        }
+
         public bool UpdateScanlineStatus(string tagNumber)
         {
             return repo.UpdateScanlineStatus(tagNumber);
@@ -57,6 +62,11 @@ namespace Service
         public bool UpdateQCScanlineStatus(string qcSeal)
         {
             return repo.UpdateQCScanlineStatus(qcSeal);
+        }
+
+        public bool UpdateQCEScanlineStatus(string tagNumber)
+        {
+            return repo.UpdateQCEScanlineStatus(tagNumber);
         }
 
         public void ArchiveSentRecords()

@@ -43,6 +43,7 @@ namespace DataImport
 
                 List<Scanline> scanlines = service.GetUnsentScanlines();
                 List<QualityControl> qcScanlines = service.GetUnsetQCScanlines();
+                List<QCE> qceScanlines = service.GetUnsetQCEScanlines();
                 List<Receiving> receivingScanlines = service.GetUnsentReceivingScanlines();
                 List<Shipping> shippingScanlines = service.GetUnsentShippingScanlines();
 
@@ -95,6 +96,19 @@ namespace DataImport
                     catch (Exception ex)
                     {
                         LogToEventViewer($"QC SCANLINE ERROR! - {ex.Message}", EventLogEntryType.Error);
+                    }
+                }
+
+                foreach (QCE info in qceScanlines)
+                {
+                    try
+                    {
+                        SaveQCEScanlines(info);
+                        service.UpdateQCEScanlineStatus(info.TagNumber);
+                    }
+                    catch (Exception ex)
+                    {
+                        LogToEventViewer($"QCE SCANLINE ERROR! - {ex.Message}", EventLogEntryType.Error);
                     }
                 }
 
@@ -163,6 +177,20 @@ namespace DataImport
                     $"{info.QCSeal.PadLeft(6, '0')}|" +
                     $"{info.IDCard.ToUpper()}|" +
                     $"{info.Quantity.PadLeft(4, '0')}|" +
+                    $"{info.Time.Replace(":", string.Empty).PadLeft(6, '0')}");
+            }
+        }
+
+        private static void SaveQCEScanlines(QCE info)
+        {
+            using (StreamWriter writer = new StreamWriter("C:\\ROCAPS\\Uploads\\QCE.txt", true))
+            {
+                writer.WriteLine($"QCEXXX{info.TagNumber.PadLeft(8, '0')}" +
+                    $"{info.GoodCount.PadLeft(5, '0')}" +
+                    $"{info.WrongProduct.PadLeft(5, '0')}" +
+                    $"{info.RejectCount.PadLeft(5, '0')}" +
+                    $"{info.Product.PadLeft(2, '0')}3" +
+                    $"{info.Date.Replace("-", string.Empty).PadLeft(8, '0')}" +
                     $"{info.Time.Replace(":", string.Empty).PadLeft(6, '0')}");
             }
         }
